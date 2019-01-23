@@ -208,3 +208,15 @@ spring.cloud.stream.bindings.output.contentType=application/*+avro
 他的引用将被检索出来。如果没有，这个schema将被注册并且提供一个新的版本号。该消息将使用application/[prefix].[subject].v[version]+avro的contentType头发送，其中prefix是可配置的，并且从有效载荷类型推导出subject。<br/>
 例如，一个User类型的消息作为一个带有application/vnd.user.v2+avro内容类型的二进制负载被发送，在这种情况下，"user"是subject,2是这个版本号。<br/>
 当收到消息的时候，消息转换器将从收到的消息的中头部信息推断出schema引用并且将尽量检索他。这个schema将被作为写模式的schema用在反序列化过程中。
+
+### 7.6.1 Avro Schema注册表信息转换器属性
+如果你已经通过设置spring.cloud.stream.bindings.output.contentType=application/*+avro启动了基于Avro Schema注册表的客户端，你可以通过以下属性来控制注册表的特性。<br/>
+* spring.cloud.stream.schema.avro.dynamicSchemaGenerationEnabled 如果你想要转换器从POJO推断出Schema，则开启这个属性。默认值为false。
+* spring.cloud.stream.schema.avro.readerSchema Avro通过查看读模式的schema和写模式的schema来比较schema的版本，可以查看Avro文档来获取更多的信息。如果设置，这将覆盖schema服务端所有的查找，本地地schema也将作为读模式的schema。默认值为null。
+* spring.cloud.stream.schema.avro.schemaLocations 使用Schema服务器注册此属性中列出的任何.avsc文件。默认值为empty。
+* spring.cloud.stream.schema.avro.prefix 这个prefix被用在Content-Type头信息中，默认值为vnd。
+## 7.7 Schema注册和解析
+为了更好地理解Spring Cloud Stream是怎样地注册和解析新的schema，和Avro schema比较器特点地使用，我们将提供两个单独地子部分。一个用于注册，一个用于schema解析。
+
+### 7.7.1 Schema注册过程（序列化）
+### 7.7.2 Schema解析过程（反序列化）
