@@ -257,4 +257,8 @@ spring.cloud.stream.bindings.output.producer.partitionCount=5
 spring.cloud.stream.bindings.output.producer.partitionKeyExtractorClass=com.example.MyKeyExtractor
 spring.cloud.stream.bindings.output.producer.partitionCount=5
 ```
+一旦消息的key被计算出来，这个分区选择程序将确定这个目标分区的值在0和partitionCount-1之间。默认情况下，在大多数场景使用key.hashCode() % partitionCount公式计算。这个计算可以在绑定的时候进行定制，也可以通过设置一个SpEL表达式来计算这个key（通过partitionSelectorExpression属性）,或者通过设置partitionSelectorClass属性（这个属性是实现了org.springframework.cloud.stream.binder.PartitionSelectorStrategy接口的类）。<br/>
+这个绑定的属性‘partitionSelectorExpression’和‘partitionSelectorClass’类似于上面例子中的属性‘partitionKeyExpression’和‘partitionKeyExtractorClass’。可以为更复杂的场景配置其他属性，具体如下。
 
+### 8.3.2 spring-managed的自定义PartitionKeyExtractorClass实现
+在上面的例子中，
