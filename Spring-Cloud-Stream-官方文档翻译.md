@@ -216,15 +216,24 @@ spring.cloud.stream.bindings.output.contentType=application/*+avro
 * spring.cloud.stream.schema.avro.schemaLocations 使用Schema服务器注册此属性中列出的任何.avsc文件。默认值为empty。
 * spring.cloud.stream.schema.avro.prefix 这个prefix被用在Content-Type头信息中，默认值为vnd。
 ## 7.7 Schema注册和解析
-为了更好地理解Spring Cloud Stream是怎样地注册和解析新的schema，和Avro schema比较器特点地使用，我们将提供两个单独地子部分。一个用于注册，一个用于schema解析。
+    为了更好地理解Spring Cloud Stream是怎样地注册和解析新的schema，和Avro schema比较器特点地使用，我们将提供两个单独地子部分。一个用于注册，一个用于schema解析。
 
 ### 7.7.1 Schema注册过程（序列化）
-注册过程的第一步是从通过channel发送的载荷中提取schema。Avro类型，例如：SpecificRecord或者GenericRecord已经包含了一个schema,这种类型可以从实例中立即检索出来。针对POJO，当spring.cloud.stream.schema.avro.dynamicSchemaGenerationEnabled属性被设置成true，将会推断出一个schema。<br/>
+    注册过程的第一步是从通过channel发送的载荷中提取schema。Avro类型，例如：SpecificRecord或者GenericRecord已经包含了一个schema,这种类型可以从实例中立即检索出来。针对POJO，当spring.cloud.stream.schema.avro.dynamicSchemaGenerationEnabled属性被设置成true，将会推断出一个schema。<br/>
 一旦获得了schema,转换器将从服务端加载元数据。首先查询本地缓存，如果没有发现本地缓存，他将提交数据到使用版本信息进行回复的服务端。为了避免每个需要序列化的新消息查询schema服务端的开销，转换器将总是缓存这个结果。<br/>
 伴随着schema版本信息，这个转换器设置contentType的头信息来携带这个版本信息，例如：application/vnd.user.v1+avro。
 
 ### 7.7.2 Schema解析过程（反序列化）
-当读取包含版本信息（即，具有上述方案的contentType头信息）的消息的时候，转换器将查询schema服务端，以获取消息的写模式的schema。一旦发现输入消息的正确的schema,他将检索读模式的schema并且用Avro's schema解析支持读取他进去读模式定义。
+    当读取包含版本信息（即，具有上述方案的contentType头信息）的消息的时候，转换器将查询schema服务端，以获取消息的写模式的schema。一旦发现输入消息的正确的schema,他将检索读模式的schema并且用Avro's schema解析支持读取他进去读模式定义。<br/>
 *注意：理解读模式的schema(接收消息的应用)和写模式的schema(写消息的应用)之间的区别是很重要的。请花点时间阅读Avro技术文档并且理解这个过程。Spring Cloud Stream总是获取写模式的schema来决定怎样读取一个消息。如果你想要让Acro's schema 演化提供有效的工作，你需要确定读模式的schema已经在你的应用中被恰当设置。*
 
 # 8 应用间通信
+## 8.1 连接多个应用实例
+    虽然Spring Cloud Stream让个人的Spring Boot应用连接到消息系统变得容易，但是Spring Cloud Stream的典型应用场景是创建多应用管道，通过这个管道，微服务应用可以彼此之间发送消息。你可以通过关联相邻应用程序的输入和输出目的地来实现这个场景。<br/>
+    假设这样一个设计，时间源应用程序发送数据到日志接收应用程序，你可以使用一个被命名为“ticktock”的公共目标来实现应用绑定。<br/>
+    时间源（拥有被命名为“output”的channel）将设置以下的属性：<br/>
+    ```
+    spring.cloud.stream.bindings.output.destination=ticktock
+    ```
+    
+
