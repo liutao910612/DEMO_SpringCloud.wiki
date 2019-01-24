@@ -289,3 +289,5 @@ Spring Cloud Stream提供了不需要连接到消息系统来测试你得微服�
 </dependency>
 ```
 *注意：TestSupportBinder使用了Spring Boot的自动配置机制来取代在类路径中被发现的绑定。然而，当添加一个绑定作为依赖的时候，确保test范围。*
+TestSupportBinder允许用户和绑定的channel交互，并且检查应用发送和接收消息。<br/>
+针对出战消息channel，TestSupportBinder注册一个单独的订阅者并且保留被应用的消息被发送
