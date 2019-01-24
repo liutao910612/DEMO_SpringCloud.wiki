@@ -261,4 +261,23 @@ spring.cloud.stream.bindings.output.producer.partitionCount=5
 这个绑定的属性‘partitionSelectorExpression’和‘partitionSelectorClass’类似于上面例子中的属性‘partitionKeyExpression’和‘partitionKeyExtractorClass’。可以为更复杂的场景配置其他属性，具体如下。
 
 ### 8.3.2 spring-managed的自定义PartitionKeyExtractorClass实现
-在上面的例子中，
+在上面的例子中，MyKeyExtractor之类的自定义策略由Spring Cloud Stream直接实例化。这种自定以策略的实现必须被创建成一个bean,为了让Spring能够管理。如下：<br/>
+```
+@Bean(name="com.example.MyKeyExtractor")
+public MyKeyExtractor extractor() {
+    return new MyKeyExtractor();
+}
+```
+作为一个Spring的bean，定制策略直接受益于Spring bean的完整的生态圈。<br/>
+
+### 8.3.3 为分区配置输入绑定
+通过设置应用的“partitioned”、“instanceIndex”和“instanceCount”属性让输入绑定（拥有被命名为input的channel）接收分区数据。示例如下:<br/>
+```
+spring.cloud.stream.bindings.input.consumer.partitioned=true
+spring.cloud.stream.instanceIndex=3
+spring.cloud.stream.instanceCount=5
+```
+“instanceCount”代表了数据需要被分区的应用实例的数量。在多个实例中，“instanceIndex”必须是唯一的，并且位于0和instanceCount-1之间。实例索引帮助每个应用程序从他们获取得数据中来辨别唯一分区（或者，在kafka中，是分区组）。为了确保所有的数据被消费并且应用实例接收互斥的数据集，正确地设置以上属性极其重要。<br/>
+
+# 9 测试
+
