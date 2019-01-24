@@ -280,4 +280,12 @@ spring.cloud.stream.instanceCount=5
 “instanceCount”代表了数据需要被分区的应用实例的数量。在多个实例中，“instanceIndex”必须是唯一的，并且位于0和instanceCount-1之间。实例索引帮助每个应用程序从他们获取得数据中来辨别唯一分区（或者，在kafka中，是分区组）。为了确保所有的数据被消费并且应用实例接收互斥的数据集，正确地设置以上属性极其重要。<br/>
 
 # 9 测试
-
+Spring Cloud Stream提供了不需要连接到消息系统来测试你得微服务应用的功能。你能够通过使用spring-cloud-stream-test-support提供的TestSupportBinder来实现这个功能。在你的应用中添加以下依赖：<br/>
+```
+<dependency>
+    <groupId>org.springframework.cloud</groupId>
+    <artifactId>spring-cloud-stream-test-support</artifactId>
+    <scope>test</scope>
+</dependency>
+```
+*注意：TestSupportBinder使用了Spring Boot的自动配置机制来取代在类路径中被发现的绑定。然而，当添加一个绑定作为依赖的时候，确保test范围。*
